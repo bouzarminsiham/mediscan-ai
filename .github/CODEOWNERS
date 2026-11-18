@@ -1,0 +1,24 @@
+# Replace @m1-username etc. with real GitHub usernames.
+# Frozen contract files: any change must be validated by M1 (API contract keeper).
+/docs/api/openapi.yaml   @m1-username
+/ml/labels.json          @m1-username
+/docs/adr/               @m1-username
+
+# Module ownership
+/mobile/lib/features/auth/              @m1-username
+/backend/app/modules/auth/              @m1-username
+/mobile/lib/features/diagnosis_image/   @m2-username
+/ml/image/                              @m2-username
+/mobile/lib/features/diagnosis_text/    @m3-username
+/ml/text/                               @m3-username
+/mobile/lib/features/history/           @m4-username
+/backend/app/modules/analyses/          @m4-username
+/mobile/lib/features/advice/            @m5-username
+/backend/app/modules/advice/            @m5-username
+/mobile/lib/core/                       @m5-username
+/mobile/lib/features/notifications/     @m6-username
+/backend/app/modules/notifications/     @m6-username
+/.github/workflows/                     @m6-username
+/infra/                                 @m6-username
+/mobile/lib/features/privacy/           @m7-username
+/backend/app/modules/privacy/           @m7-username

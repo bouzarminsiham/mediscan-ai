@@ -1,0 +1,36 @@
+# Secrets
+.env
+*.keystore
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# ML (datasets and training outputs are never committed)
+ml/data/
+ml/runs/
+ml/**/checkpoints/
+*.ipynb_checkpoints/
+
+# Docker
+infra/*.local.yml

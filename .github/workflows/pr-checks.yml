@@ -1,0 +1,11 @@
+name: PR checks
+on:
+  pull_request:
+    branches: [develop, main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Placeholder
+        run: echo "TODO (M6, week 1-2): format, analyze, unit tests, contract tests"

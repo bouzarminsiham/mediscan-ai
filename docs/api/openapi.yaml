@@ -1,0 +1,6 @@
+openapi: 3.0.3
+info:
+  title: MediScan AI API
+  version: 0.0.1
+  description: Placeholder. Contract to be frozen at the end of week 1.
+paths: {}
