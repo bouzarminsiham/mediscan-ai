@@ -1,0 +1,38 @@
+{
+  "version": "text-clf-v2",
+  "embedder": "paraphrase-multilingual-MiniLM-L12-v2",
+  "classes": [
+    "allergy",
+    "arthritis",
+    "bronchial asthma",
+    "cervical spondylosis",
+    "chicken pox",
+    "common cold",
+    "dengue",
+    "diabetes",
+    "drug reaction",
+    "fungal infection",
+    "gastroesophageal reflux disease",
+    "hypertension",
+    "impetigo",
+    "jaundice",
+    "malaria",
+    "migraine",
+    "peptic ulcer disease",
+    "pneumonia",
+    "psoriasis",
+    "typhoid",
+    "urinary tract infection",
+    "varicose veins"
+  ],
+  "train_langs": [
+    "en",
+    "fr (traduit automatiquement)"
+  ],
+  "threshold": 0.6,
+  "test_accuracy_en": 0.948,
+  "test_accuracy_fr_traduit": 0.91,
+  "test_accuracy_fr_manuel": 0.5,
+  "n_phrases_fr_manuelles": 2,
+  "dataset": "gretelai/symptom_to_diagnosis"
+}
