@@ -1,20 +1,26 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
+from .text_rules import check_input, judge_prediction
 from .text_schemas import Hypothesis, TextDiagnosisRequest, TextDiagnosisResponse
 
 router = APIRouter(prefix="/diagnoses", tags=["diagnoses"])
 
 
 @router.post("/text", response_model=TextDiagnosisResponse)
-def diagnose_text(body: TextDiagnosisRequest):
-    # Fausse réponse pour l'instant : le vrai modèle sera branché ensuite.
+def diagnose_text(body: TextDiagnosisRequest, request: Request):
+    early = check_input(body.symptoms)
+    if early:
+        status, message = early
+        return TextDiagnosisResponse(
+            status=status, top3=[], message=message, model_version="rules"
+        )
+
+    engine = request.app.state.text_engine
+    top3 = [
+        Hypothesis(label=label, confidence=round(conf, 4))
+        for label, conf in engine.predict(body.symptoms)
+    ]
+    status, message = judge_prediction(top3[0].label, top3[0].confidence)
     return TextDiagnosisResponse(
-        status="conclusive",
-        top3=[
-            Hypothesis(label="common cold", confidence=0.72),
-            Hypothesis(label="allergy", confidence=0.15),
-            Hypothesis(label="flu", confidence=0.08),
-        ],
-        message="Pré-diagnostic indicatif (réponse simulée).",
-        model_version="fake-0.1",
+        status=status, top3=top3, message=message, model_version=engine.version
     )
