@@ -1,0 +1,31 @@
+text,label
+"J'éternue sans arrêt, les yeux me piquent et larmoient et mon nez coule, surtout quand je sors dans le jardin au printemps.",allergy
+"Mes doigts et mes poignets sont gonflés et très raides le matin, avec des douleurs aux articulations qui durent plus d'une heure.",arthritis
+"J'ai des sifflements dans la poitrine, je tousse surtout la nuit et je suis vite essoufflé quand je monte les escaliers.",bronchial asthma
+"J'ai mal à la nuque avec une raideur, des vertiges quand je tourne la tête et des fourmillements dans les bras.",cervical spondylosis
+"J'ai plein de petits boutons rouges avec des cloques qui démangent sur tout le corps, avec un peu de fièvre et de la fatigue.",chicken pox
+"J'ai le nez bouché, des éternuements, mal à la gorge et une petite toux depuis deux jours.",common cold
+"J'ai une très forte fièvre, des douleurs derrière les yeux, des courbatures dans les muscles et les articulations et des plaques rouges sur la peau, après un séjour avec beaucoup de moustiques.",dengue
+"J'ai très soif, j'urine très souvent, j'ai perdu du poids sans raison, je suis fatigué et ma vue est floue.",diabetes
+Des plaques rouges qui démangent sont apparues sur mon corps quelques heures après avoir pris un nouveau médicament.,drug reaction
+"Ça me gratte entre les orteils, la peau pèle et j'ai des plaques rondes rouges avec un bord bien net sur la cuisse.",fungal infection
+"J'ai des brûlures qui remontent de l'estomac vers la gorge après les repas, un goût acide dans la bouche et je tousse la nuit.",gastroesophageal reflux disease
+"J'ai souvent mal à la tête, des vertiges, des bourdonnements dans les oreilles et mon médecin a trouvé une tension très élevée.",hypertension
+"J'ai des croûtes jaunâtres autour de la bouche et du nez, avec de petites cloques qui suintent et qui grattent.",impetigo
+"Ma peau et le blanc de mes yeux sont devenus jaunes, mes urines sont très foncées et je suis épuisé.",jaundice
+"J'ai de la fièvre avec des frissons violents et des sueurs qui reviennent par accès, depuis mon retour d'un voyage en zone tropicale.",malaria
+"J'ai un mal de tête qui bat d'un seul côté, avec des nausées, et la lumière et le bruit m'insupportent.",migraine
+"J'ai une douleur au creux de l'estomac quand je suis à jeun, qui se calme un peu quand je mange, avec des nausées.",peptic ulcer disease
+"J'ai une forte fièvre avec des frissons, une toux grasse avec des crachats jaunes et je suis très fatigué.",pneumonia
+"J'ai des plaques rouges épaisses recouvertes de squames blanchâtres sur les coudes et les genoux, qui reviennent régulièrement.",psoriasis
+"Ma fièvre monte un peu plus chaque jour, avec des maux de tête, des douleurs au ventre, de la constipation et une grande fatigue, après avoir bu de l'eau douteuse.",typhoid
+"Ça me brûle quand j'urine, j'ai envie d'y aller très souvent et j'ai mal en bas du ventre.",urinary tract infection
+"J'ai des veines bleutées gonflées sur les jambes, qui sont lourdes le soir et me font des crampes la nuit.",varicose veins
+J'ai mal partout et je suis fatigué.,non concluant
+Je ne me sens pas bien depuis quelques jours.,non concluant
+J'ai des plaques rouges qui démangent sur les bras depuis une semaine.,non concluant
+J'ai mal à la tête.,non concluant
+J'ai de la fièvre et de la toux depuis trois jours.,non concluant
+J'ai mal au ventre depuis hier.,non concluant
+J'ai la peau qui gratte.,non concluant
+J'ai mal aux jambes et je suis très fatigué.,non concluant

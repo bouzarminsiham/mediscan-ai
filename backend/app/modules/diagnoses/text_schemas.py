@@ -7,6 +7,7 @@ class TextDiagnosisRequest(BaseModel):
 
 class Hypothesis(BaseModel):
     label: str
+    label_fr: str
     confidence: float
 
 
