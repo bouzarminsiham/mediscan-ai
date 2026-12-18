@@ -8,4 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Placeholder
-        run: echo "TODO (M6): Android build + Firebase App Distribution"
+        run: |
+           echo "TODO (M6): Android build + Firebase App Distribution"
