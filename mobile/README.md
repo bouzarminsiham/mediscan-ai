@@ -1,5 +1,104 @@
-The Flutter project is created by M1/M5 in week 2:
+# MediScan AI : application mobile
 
-    cd mobile && flutter create .
+Application Flutter de pré-diagnostic médical assisté par IA (projet ENSA Marrakech, module Développement Mobile).
 
-Then delete this file.
+> **Avertissement** : l'application ne fournit pas de diagnostic médical. Les résultats sont des pistes indicatives et ne remplacent pas l'avis d'un professionnel de santé.
+
+## Prérequis
+
+- Flutter SDK (version : `À COMPLÉTER`, voir `flutter --version`)
+- Google Chrome (le plus simple pour tester) ou un émulateur Android
+- Le backend lancé en local (voir `backend/README.md`)
+
+Vérifier l'installation : `flutter doctor`
+
+## Lancer l'application
+
+```bash
+cd mobile
+flutter pub get
+flutter run -d chrome
+```
+
+Pendant l'exécution : `r` recharge le code, `R` redémarre l'app, `q` quitte.
+
+### Adresse du backend
+
+L'URL est définie dans `lib/core/config.dart` (par défaut `http://localhost:8000`). Pour la changer sans modifier le code :
+
+```bash
+# Émulateur Android (localhost y désigne l'émulateur lui-même)
+flutter run --dart-define=API_URL=http://10.0.2.2:8000
+
+# Serveur déployé
+flutter run --dart-define=API_URL=https://adresse-du-serveur
+```
+
+Le backend doit autoriser CORS pour que l'app web (Chrome) puisse l'appeler.
+
+## Architecture
+
+```
+lib/
+├── main.dart                 point d'entrée (ProviderScope + MaterialApp)
+├── core/                     éléments communs à toute l'app
+│   ├── theme.dart            couleurs et styles de la charte graphique
+│   └── config.dart           URL du backend
+└── features/                 un dossier par module
+    └── <module>/
+        ├── data/             modèles et appels au backend (dio)
+        ├── application/      état et logique (Riverpod)
+        └── presentation/     écrans et widgets
+```
+
+Chaque couche ne dépend que de celle du dessous : `presentation` → `application` → `data`. Les écrans ne font jamais d'appel réseau.
+
+### Règles
+
+- Une feature n'importe jamais un fichier d'une autre feature. Ce qui est partagé passe par `core/`.
+- Les modifications de `core/` sont à discuter avec le responsable du design system.
+- Gestion d'état : Riverpod. Appels HTTP : dio.
+
+## Modules et responsables
+
+| Dossier | Contenu | Responsable |
+|---|---|---|
+| `core/` | thème, navigation, composants communs | M5 |
+| `features/auth` | authentification | M1 |
+| `features/diagnosis_image` | analyse de photo (écrans 5 et 7) | M2 |
+| `features/diagnosis_text` | accueil et saisie des symptômes (écrans 4 et 6) | M3 |
+| `features/history` | historique et stockage | M4 |
+| `features/notifications` | notifications | M6 |
+| `features/privacy` | RGPD et confidentialité | M7 |
+
+## Module diagnosis_text (M3)
+
+- `home_screen.dart` : écran 4, accueil.
+- `symptom_input_screen.dart` : écran 6, saisie du texte puis appel `POST /api/v1/diagnoses/text`.
+- `diagnosis_result_view.dart` : affichage selon le statut renvoyé par le backend : `emergency`, `too_short`, `inconclusive`, `conclusive`.
+
+Le nombre de mots minimum (`kMinWords` dans `symptom_input_screen.dart`) doit rester égal à `MIN_WORDS` du backend (`backend/app/modules/diagnoses/text_rules.py`).
+
+### Points provisoires
+
+- La navigation entre écrans utilise `Navigator.push` en attendant `go_router` (M5).
+- « Derniers résultats » de l'accueil utilise de fausses données, à remplacer par l'historique (M4).
+- L'écran de résultat sera à fusionner avec celui de M2 (écran de résultat unique).
+- Seuil de confiance et nombre de mots minimum : à valider avec l'encadrant.
+
+## Qualité
+
+```bash
+flutter analyze    # analyse statique
+flutter test       # tests (À COMPLÉTER : aucun test pour l'instant)
+```
+
+## Contribuer
+
+- Branches : `feature/<sujet>`, Pull Request vers `develop`, relecture obligatoire.
+- Commits au format Conventional Commits : `feat(diagnosis-text): ...`, `fix(...)`, `chore(...)`.
+- Avant chaque PR : `flutter analyze` doit passer sans erreur.
+
+## Notes
+
+- `package:flutter/material.dart` est déprécié dans les versions récentes de Flutter au profit de `material_ui`. La migration (`dart fix --apply --code=migrate_design_widgets`) doit se faire en même temps pour toute l'équipe.
