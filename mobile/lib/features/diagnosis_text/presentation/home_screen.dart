@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+import '../../advice/presentation/advice_screen.dart';
 import '../../../core/theme.dart';
 import 'symptom_input_screen.dart';
 
@@ -24,7 +24,11 @@ class HomeScreen extends StatelessWidget {
       context,
     ).push(MaterialPageRoute(builder: (_) => const SymptomInputScreen()));
   }
-
+  void _openAdvice(BuildContext context) {
+    Navigator.of(context).push(
+     MaterialPageRoute(builder: (_) => const AdviceScreen()),
+    );
+  }
   void _openPhoto(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("L'analyse photo est développée par M2.")),
@@ -60,6 +64,14 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.edit_note,
               filled: false,
               onTap: () => _openSymptoms(context),
+            ),
+            const SizedBox(height: 12),
+            _ActionCard(
+            title: 'Consulter les conseils santé',
+            subtitle: 'Prévention et recommandations',
+            icon: Icons.health_and_safety_outlined,
+            filled: false,
+            onTap: () => _openAdvice(context),
             ),
             const SizedBox(height: 28),
             Text('Derniers résultats', style: theme.textTheme.titleMedium),
