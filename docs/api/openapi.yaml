@@ -1,6 +1,105 @@
 openapi: 3.0.3
 info:
   title: MediScan AI API
-  version: 0.0.1
-  description: Placeholder. Contract to be frozen at the end of week 1.
-paths: {}
+  version: 0.1.0
+  description: API contract for MediScan AI.
+servers:
+  - url: /api/v1
+paths:
+  /devices:
+    post:
+      tags: [notifications]
+      summary: Register a push notification device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceRegistration"
+      responses:
+        "201":
+          description: Device registered
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: List notifications
+      responses:
+        "200":
+          description: Notifications list
+    post:
+      tags: [notifications]
+      summary: Create a notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationCreate"
+      responses:
+        "201":
+          description: Notification created
+  /notifications/{notification_id}/read:
+    patch:
+      tags: [notifications]
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Notification marked as read
+        "404":
+          description: Notification not found
+  /reminders:
+    get:
+      tags: [notifications]
+      summary: List reminders
+      responses:
+        "200":
+          description: Reminders list
+    post:
+      tags: [notifications]
+      summary: Create a reminder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReminderCreate"
+      responses:
+        "201":
+          description: Reminder created
+  /reminders/{reminder_id}:
+    delete:
+      tags: [notifications]
+      parameters:
+        - name: reminder_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Reminder deleted
+        "404":
+          description: Reminder not found
+components:
+  schemas:
+    DeviceRegistration:
+      type: object
+      required: [token, platform]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 2048 }
+        platform: { type: string, enum: [android, ios, web] }
+    NotificationCreate:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string, maxLength: 120 }
+        body: { type: string, maxLength: 1000 }
+    ReminderCreate:
+      type: object
+      required: [title, scheduled_at]
+      properties:
+        title: { type: string, maxLength: 120 }
+        scheduled_at: { type: string, format: date-time }

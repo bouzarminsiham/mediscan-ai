@@ -17,6 +17,11 @@ def diagnose_text(body: TextDiagnosisRequest, request: Request):
         )
 
     engine = request.app.state.text_engine
+    if engine is None:
+        from .text_engine import TextEngine
+
+        engine = TextEngine()
+        request.app.state.text_engine = engine
     top3 = [
         Hypothesis(label=label, label_fr=to_french(label), confidence=round(conf, 4))
         for label, conf in engine.predict(body.symptoms)
