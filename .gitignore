@@ -23,6 +23,7 @@ venv/
 # Flutter / Dart
 .dart_tool/
 build/
+.gradle/
 .flutter-plugins
 .flutter-plugins-dependencies
 

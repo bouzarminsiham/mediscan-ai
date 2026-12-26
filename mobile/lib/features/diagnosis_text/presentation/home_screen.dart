@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme.dart';
+import '../../notifications/presentation/notification_center_screen.dart';
 import 'symptom_input_screen.dart';
 
 class _RecentResult {
@@ -31,6 +32,12 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openNotifications(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const NotificationCenterScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -39,7 +46,16 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Bonjour', style: theme.textTheme.titleLarge),
+            Row(
+              children: [
+                Expanded(child: Text('Bonjour', style: theme.textTheme.titleLarge)),
+                IconButton(
+                  tooltip: 'Notifications',
+                  onPressed: () => _openNotifications(context),
+                  icon: const Icon(Icons.notifications_outlined),
+                ),
+              ],
+            ),
             const SizedBox(height: 4),
             Text(
               'Que souhaitez-vous faire ?',
