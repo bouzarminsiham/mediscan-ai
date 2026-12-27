@@ -14,12 +14,15 @@ class ApiException implements Exception {
 
 class TextDiagnosisRepository {
   TextDiagnosisRepository({Dio? dio})
-      : _dio = dio ??
-            Dio(BaseOptions(
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
               baseUrl: kApiBaseUrl,
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 30),
-            ));
+            ),
+          );
 
   final Dio _dio;
 
