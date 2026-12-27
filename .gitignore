@@ -35,3 +35,4 @@ ml/**/checkpoints/
 
 # Docker
 infra/*.local.yml
+dev.db

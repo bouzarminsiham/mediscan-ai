@@ -6,6 +6,55 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "201": { description: Account created }
+        "409": { description: Email already registered }
+        "422": { description: Invalid data }
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in and get tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200": { description: Access and refresh tokens }
+        "401": { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Renew the access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "200": { description: New access token }
+        "401": { description: Invalid or expired token }
+  /users/me:
+    get:
+      tags: [users]
+      summary: Read my profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Profile }
+        "401": { description: Not authenticated }
   /devices:
     post:
       tags: [notifications]
@@ -84,7 +133,15 @@ paths:
         "404":
           description: Reminder not found
 components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 128 }
     DeviceRegistration:
       type: object
       required: [token, platform]
