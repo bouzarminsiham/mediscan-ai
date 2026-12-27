@@ -22,7 +22,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Rappels programmés', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Rappels programmés',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
           for (var index = 0; index < reminders.length; index++)
             Card(

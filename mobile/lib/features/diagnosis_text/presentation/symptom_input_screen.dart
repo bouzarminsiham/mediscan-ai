@@ -47,7 +47,9 @@ class _SymptomInputScreenState extends ConsumerState<SymptomInputScreen> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    ref.read(diagnosisControllerProvider.notifier).analyze(_controller.text.trim());
+    ref
+        .read(diagnosisControllerProvider.notifier)
+        .analyze(_controller.text.trim());
   }
 
   @override
@@ -74,7 +76,8 @@ class _SymptomInputScreenState extends ConsumerState<SymptomInputScreen> {
                         maxLines: 8,
                         maxLength: 2000,
                         decoration: const InputDecoration(
-                          hintText: 'Décrivez ce que vous ressentez, depuis quand...',
+                          hintText:
+                              'Décrivez ce que vous ressentez, depuis quand...',
                           counterText: '',
                         ),
                       ),
