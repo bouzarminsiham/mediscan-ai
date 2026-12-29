@@ -6,6 +6,154 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many registration attempts
+          headers:
+            Retry-After:
+              description: Seconds to wait before another registration attempt.
+              schema: { type: string, pattern: "^[1-9][0-9]*$" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "422": { description: Invalid data }
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in and get tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Access and refresh tokens
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenResponse" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many login attempts
+          headers:
+            Retry-After:
+              description: Seconds to wait before another login attempt.
+              schema: { type: string, pattern: "^[1-9][0-9]*$" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Renew the access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "200":
+          description: New access token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessTokenResponse" }
+        "401":
+          description: Invalid, expired, revoked, or unregistered token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
+      responses:
+        "204": { description: Refresh token revoked or already inactive }
+        "401":
+          description: Invalid or expired token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+  /users/me:
+    get:
+      tags: [users]
+      summary: Read my profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "500":
+          description: Stored profile name cannot be decrypted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Profile encryption is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+    put:
+      tags: [users]
+      summary: Replace my profile
+      description: An omitted, null, or empty full_name clears the encrypted name.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileUpdate" }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "422": { description: Invalid data }
+        "503":
+          description: Profile encryption is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /devices:
     post:
       tags: [notifications]
@@ -84,7 +232,59 @@ paths:
         "404":
           description: Reminder not found
 components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Must contain at least one letter and one digit.
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, maxLength: 128 }
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string }
+    AccessTokenResponse:
+      type: object
+      required: [access_token, token_type]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, default: bearer }
+    TokenResponse:
+      allOf:
+        - $ref: "#/components/schemas/AccessTokenResponse"
+        - type: object
+          required: [refresh_token]
+          properties:
+            refresh_token: { type: string }
+    ProfileUpdate:
+      type: object
+      properties:
+        full_name: { type: string, nullable: true, maxLength: 120 }
+    UserProfile:
+      type: object
+      required: [id, email, full_name]
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        full_name: { type: string, nullable: true, maxLength: 120 }
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail: { type: string }
     DeviceRegistration:
       type: object
       required: [token, platform]

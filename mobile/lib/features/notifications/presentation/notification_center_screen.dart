@@ -9,8 +9,16 @@ class NotificationCenterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final notifications = [
-      ('Nouveau conseil disponible', 'Consultez les recommandations pour prendre soin de votre peau.', true),
-      ('Rappel de suivi', 'N’oubliez pas de mettre à jour votre analyse.', false),
+      (
+        'Nouveau conseil disponible',
+        'Consultez les recommandations pour prendre soin de votre peau.',
+        true,
+      ),
+      (
+        'Rappel de suivi',
+        'N’oubliez pas de mettre à jour votre analyse.',
+        false,
+      ),
     ];
 
     return Scaffold(
@@ -31,23 +39,36 @@ class NotificationCenterScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Votre activité', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Votre activité',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 12),
           for (final item in notifications)
             Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: item.$3 ? AppColors.surfaceTint : AppColors.grey,
+                  backgroundColor: item.$3
+                      ? AppColors.surfaceTint
+                      : AppColors.grey,
                   child: Icon(
-                    item.$3 ? Icons.notifications_active_outlined : Icons.notifications_outlined,
+                    item.$3
+                        ? Icons.notifications_active_outlined
+                        : Icons.notifications_outlined,
                     color: AppColors.primary,
                   ),
                 ),
                 title: Text(item.$1),
                 subtitle: Text(item.$2),
                 trailing: item.$3
-                    ? const Text('Non lu', style: TextStyle(color: AppColors.primary, fontSize: 11))
+                    ? const Text(
+                        'Non lu',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 11,
+                        ),
+                      )
                     : null,
               ),
             ),

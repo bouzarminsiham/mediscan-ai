@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/text_diagnosis.dart';
 import '../data/text_diagnosis_repository.dart';
 
-final textDiagnosisRepositoryProvider =
-    Provider((ref) => TextDiagnosisRepository());
+final textDiagnosisRepositoryProvider = Provider(
+  (ref) => TextDiagnosisRepository(),
+);
 
 /// Garde l'état de l'analyse : rien / chargement / résultat / erreur.
 class DiagnosisController extends AsyncNotifier<TextDiagnosis?> {
@@ -21,5 +22,5 @@ class DiagnosisController extends AsyncNotifier<TextDiagnosis?> {
 
 final diagnosisControllerProvider =
     AsyncNotifierProvider<DiagnosisController, TextDiagnosis?>(
-  DiagnosisController.new,
-);
+      DiagnosisController.new,
+    );

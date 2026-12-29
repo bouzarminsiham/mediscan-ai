@@ -6,3 +6,4 @@ services:
       - "8000:8000"
     environment:
       PYTHONUNBUFFERED: "1"
+      PROFILE_ENCRYPTION_KEY: ${PROFILE_ENCRYPTION_KEY:-}

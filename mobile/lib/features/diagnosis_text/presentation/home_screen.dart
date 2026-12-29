@@ -33,9 +33,9 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openNotifications(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const NotificationCenterScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const NotificationCenterScreen()));
   }
 
   @override
@@ -48,7 +48,9 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Bonjour', style: theme.textTheme.titleLarge)),
+                Expanded(
+                  child: Text('Bonjour', style: theme.textTheme.titleLarge),
+                ),
                 IconButton(
                   tooltip: 'Notifications',
                   onPressed: () => _openNotifications(context),
