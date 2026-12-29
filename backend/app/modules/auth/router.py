@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -8,6 +8,7 @@ from app.core.encryption import (
     decrypt_profile_name,
     encrypt_profile_name,
 )
+from app.core.rate_limit import enforce_auth_rate_limit
 from app.core.security import create_token, current_user_id, read_token
 
 from . import service
@@ -36,7 +37,12 @@ def _profile_response(user: User) -> UserResponse:
 
 
 @router.post("/auth/register", response_model=UserResponse, status_code=201)
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+def register(
+    data: RegisterRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    enforce_auth_rate_limit(request, "register")
     user = service.create_user(db, data.email, data.password)
     if user is None:
         raise HTTPException(409, "Email already registered")
@@ -44,7 +50,12 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/auth/login", response_model=TokenResponse)
-def login(data: LoginRequest, db: Session = Depends(get_db)):
+def login(
+    data: LoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    enforce_auth_rate_limit(request, "login")
     user = service.authenticate(db, data.email, data.password)
     if user is None:
         raise HTTPException(401, "Invalid credentials")

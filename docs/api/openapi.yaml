@@ -18,6 +18,7 @@ paths:
       responses:
         "201": { description: Account created }
         "409": { description: Email already registered }
+        "429": { description: Too many registration attempts; see Retry-After }
         "422": { description: Invalid data }
   /auth/login:
     post:
@@ -31,6 +32,7 @@ paths:
       responses:
         "200": { description: Access and refresh tokens }
         "401": { description: Invalid credentials }
+        "429": { description: Too many login attempts; see Retry-After }
   /auth/refresh:
     post:
       tags: [auth]

@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.core.config import settings
 from app.core.db import Base, get_db
 from app.core.encryption import decrypt_profile_name
+from app.core.rate_limit import auth_rate_limiter
 from app.modules.auth.models import RefreshToken, User
 from app.main import app
 
@@ -27,6 +28,8 @@ def test_engine():
 @pytest.fixture
 def client(test_engine, monkeypatch):
     monkeypatch.setattr(settings, "profile_encryption_key", Fernet.generate_key().decode())
+    auth_rate_limiter.reset()
+
     def override():
         with Session(test_engine) as session:
             yield session
@@ -34,6 +37,7 @@ def client(test_engine, monkeypatch):
     app.dependency_overrides[get_db] = override
     yield TestClient(app)
     app.dependency_overrides.clear()
+    auth_rate_limiter.reset()
 
 
 def login(client):
@@ -64,6 +68,34 @@ def test_bad_login_same_answer(client):
     unknown = client.post("/api/v1/auth/login", json={**USER, "email": "no@example.com"})
     assert wrong.status_code == unknown.status_code == 401
     assert wrong.json() == unknown.json()
+
+
+def test_login_rate_limit_returns_429_with_retry_after(client):
+    for _ in range(10):
+        response = client.post("/api/v1/auth/login", json=USER)
+        assert response.status_code == 401
+
+    limited = client.post("/api/v1/auth/login", json=USER)
+
+    assert limited.status_code == 429
+    assert 1 <= int(limited.headers["Retry-After"]) <= 60
+
+
+def test_register_rate_limit_returns_429_with_retry_after(client):
+    for attempt in range(5):
+        response = client.post(
+            "/api/v1/auth/register",
+            json={**USER, "email": f"user-{attempt}@example.com"},
+        )
+        assert response.status_code == 201
+
+    limited = client.post(
+        "/api/v1/auth/register",
+        json={**USER, "email": "last@example.com"},
+    )
+
+    assert limited.status_code == 429
+    assert 1 <= int(limited.headers["Retry-After"]) <= 60 * 60
 
 
 def test_me_and_refresh(client):
@@ -201,3 +233,39 @@ def test_tokens_are_not_interchangeable(client):
     bad = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["access_token"]})
     assert bad.status_code == 401
     assert client.get("/api/v1/users/me").status_code == 401
+
+
+def test_auth_registration_login_profile_logout_integration(client):
+    credentials = {"email": "lifecycle@example.com", "password": "secure123"}
+
+    registered = client.post("/api/v1/auth/register", json=credentials)
+    assert registered.status_code == 201
+
+    logged_in = client.post("/api/v1/auth/login", json=credentials)
+    assert logged_in.status_code == 200
+    tokens = logged_in.json()
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    updated = client.put(
+        "/api/v1/users/me",
+        headers=headers,
+        json={"full_name": "MediScan Test"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["full_name"] == "MediScan Test"
+    assert client.get("/api/v1/users/me", headers=headers).json()["full_name"] == (
+        "MediScan Test"
+    )
+
+    logged_out = client.post(
+        "/api/v1/auth/logout",
+        json={"refresh_token": tokens["refresh_token"]},
+    )
+    assert logged_out.status_code == 204
+    assert (
+        client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        ).status_code
+        == 401
+    )
