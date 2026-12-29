@@ -59,6 +59,22 @@ Chaque couche ne dépend que de celle du dessous : `presentation` → `applicati
 - Les modifications de `core/` sont à discuter avec le responsable du design system.
 - Gestion d'état : Riverpod. Appels HTTP : dio.
 
+### Client HTTP partagé
+
+Le client Dio est fourni par `apiDioProvider` dans `lib/core/api_client.dart`.
+M1 l'utilise pour les requêtes d'authentification. Les autres modules, dont M3,
+pourront l'injecter dans leur dépôt depuis leur provider Riverpod, par exemple :
+
+```dart
+final featureRepositoryProvider = Provider(
+  (ref) => FeatureRepository(dio: ref.watch(apiDioProvider)),
+);
+```
+
+Le dépôt de M3 n'est pas encore raccordé à ce client. Les modules qui l'adoptent
+ne doivent pas créer leur propre instance `Dio` et doivent coordonner le
+raccordement avec M1/M5.
+
 ## Modules et responsables
 
 | Dossier | Contenu | Responsable |

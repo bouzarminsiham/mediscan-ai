@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../../core/config.dart';
 import '../../../core/token_storage.dart';
 
 /// Erreur avec un message lisible par l'utilisateur.
@@ -14,16 +13,8 @@ class AuthException implements Exception {
 
 /// Seul endroit qui parle au backend pour l'authentification.
 class AuthRepository {
-  AuthRepository({Dio? dio, this.storage = const TokenStorage()})
-    : _dio =
-          dio ??
-          Dio(
-            BaseOptions(
-              baseUrl: kApiBaseUrl,
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 30),
-            ),
-          );
+  AuthRepository({required Dio dio, this.storage = const TokenStorage()})
+    : _dio = dio;
 
   final Dio _dio;
   final TokenStorage storage;

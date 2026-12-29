@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api_client.dart';
 import '../data/auth_repository.dart';
 
-final authRepositoryProvider = Provider((ref) => AuthRepository());
+final authRepositoryProvider = Provider(
+  (ref) => AuthRepository(dio: ref.watch(apiDioProvider)),
+);
 
 /// État d'une action : repos / chargement / erreur.
 class AuthController extends AutoDisposeAsyncNotifier<void> {
