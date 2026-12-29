@@ -16,7 +16,7 @@ Dio _createDio() => Dio(
 
 final apiDioProvider = Provider<Dio>((ref) {
   final client = ApiClient(
-    storage: const TokenStorage(),
+    storage: ref.watch(tokenStorageProvider),
     onSessionExpired: () {
       ref.read(sessionExpiredProvider.notifier).state = true;
     },

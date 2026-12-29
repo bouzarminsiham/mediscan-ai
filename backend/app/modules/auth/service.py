@@ -26,3 +26,10 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     user = db.scalar(select(User).where(User.email == email.lower()))
     valid = verify_password(password, user.password_hash if user else _DUMMY_HASH)
     return user if user and valid else None
+
+
+def update_profile(db: Session, user: User, full_name_encrypted: str | None) -> User:
+    user.full_name_encrypted = full_name_encrypted
+    db.commit()
+    db.refresh(user)
+    return user

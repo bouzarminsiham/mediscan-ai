@@ -2,7 +2,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.core.db import Base, engine
 from app.modules.auth.router import router as auth_router
 from app.modules.diagnoses.text_router import router as text_router
 from app.modules.notifications.router import router as notifications_router
@@ -12,8 +11,6 @@ from fastapi.middleware.cors import CORSMiddleware
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.text_engine = None
-    # Temporary: replace with Alembic migrations.
-    Base.metadata.create_all(engine)
     yield
 
 

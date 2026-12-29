@@ -25,6 +25,19 @@ class RefreshRequest(BaseModel):
 class UserResponse(BaseModel):
     id: str
     email: str
+    full_name: str | None = None
+
+
+class ProfileUpdate(BaseModel):
+    full_name: str | None = Field(default=None, max_length=120)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def normalize_full_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            normalized = value.strip()
+            return normalized or None
+        return value
 
 
 class AccessTokenResponse(BaseModel):

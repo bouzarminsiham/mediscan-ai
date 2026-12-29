@@ -75,6 +75,11 @@ Le dépôt de M3 n'est pas encore raccordé à ce client. Les modules qui l'adop
 ne doivent pas créer leur propre instance `Dio` et doivent coordonner le
 raccordement avec M1/M5.
 
+Au démarrage, M1 vérifie le profil avec le client partagé : un jeton valide
+ouvre l'accueil, un jeton expiré est renouvelé par l'intercepteur et une session
+irrécupérable revient à l'écran de connexion. Depuis l'accueil, l'icône de
+profil ouvre l'écran « Mon profil ».
+
 ## Modules et responsables
 
 | Dossier | Contenu | Responsable |

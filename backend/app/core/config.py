@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     jwt_access_minutes: int = 15
     jwt_refresh_days: int = 7
+    profile_encryption_key: str = ""
 
 
 settings = Settings()

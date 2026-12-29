@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Coffre sécurisé pour les jetons JWT.
@@ -23,3 +24,7 @@ class TokenStorage {
     await _storage.delete(key: 'refresh_token');
   }
 }
+
+final tokenStorageProvider = Provider<TokenStorage>(
+  (ref) => const TokenStorage(),
+);
