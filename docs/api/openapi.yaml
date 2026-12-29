@@ -14,11 +14,27 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Credentials" }
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
       responses:
-        "201": { description: Account created }
-        "409": { description: Email already registered }
-        "429": { description: Too many registration attempts; see Retry-After }
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many registration attempts
+          headers:
+            Retry-After:
+              description: Seconds to wait before another registration attempt.
+              schema: { type: string, pattern: "^[1-9][0-9]*$" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
         "422": { description: Invalid data }
   /auth/login:
     post:
@@ -28,11 +44,27 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Credentials" }
+            schema: { $ref: "#/components/schemas/LoginRequest" }
       responses:
-        "200": { description: Access and refresh tokens }
-        "401": { description: Invalid credentials }
-        "429": { description: Too many login attempts; see Retry-After }
+        "200":
+          description: Access and refresh tokens
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenResponse" }
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "429":
+          description: Too many login attempts
+          headers:
+            Retry-After:
+              description: Seconds to wait before another login attempt.
+              schema: { type: string, pattern: "^[1-9][0-9]*$" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /auth/refresh:
     post:
       tags: [auth]
@@ -41,14 +73,18 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [refresh_token]
-              properties:
-                refresh_token: { type: string }
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
       responses:
-        "200": { description: New access token }
-        "401": { description: Invalid or expired token }
+        "200":
+          description: New access token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AccessTokenResponse" }
+        "401":
+          description: Invalid, expired, revoked, or unregistered token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /auth/logout:
     post:
       tags: [auth]
@@ -57,14 +93,14 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [refresh_token]
-              properties:
-                refresh_token: { type: string }
+            schema: { $ref: "#/components/schemas/RefreshRequest" }
       responses:
         "204": { description: Refresh token revoked or already inactive }
-        "401": { description: Invalid or expired token }
+        "401":
+          description: Invalid or expired token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /users/me:
     get:
       tags: [users]
@@ -76,9 +112,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UserProfile" }
-        "401": { description: Not authenticated }
-        "500": { description: Stored profile name cannot be decrypted }
-        "503": { description: Profile encryption is unavailable }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "500":
+          description: Stored profile name cannot be decrypted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
+          description: Profile encryption is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
     put:
       tags: [users]
       summary: Replace my profile
@@ -88,22 +136,24 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              properties:
-                full_name:
-                  type: string
-                  nullable: true
-                  maxLength: 120
+            schema: { $ref: "#/components/schemas/ProfileUpdate" }
       responses:
         "200":
           description: Updated profile
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UserProfile" }
-        "401": { description: Not authenticated }
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
         "422": { description: Invalid data }
-        "503": { description: Profile encryption is unavailable }
+        "503":
+          description: Profile encryption is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /devices:
     post:
       tags: [notifications]
@@ -185,19 +235,56 @@ components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
   schemas:
-    Credentials:
+    RegisterRequest:
       type: object
       required: [email, password]
       properties:
         email: { type: string, format: email }
-        password: { type: string, minLength: 8, maxLength: 128 }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Must contain at least one letter and one digit.
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, maxLength: 128 }
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string }
+    AccessTokenResponse:
+      type: object
+      required: [access_token, token_type]
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, default: bearer }
+    TokenResponse:
+      allOf:
+        - $ref: "#/components/schemas/AccessTokenResponse"
+        - type: object
+          required: [refresh_token]
+          properties:
+            refresh_token: { type: string }
+    ProfileUpdate:
+      type: object
+      properties:
+        full_name: { type: string, nullable: true, maxLength: 120 }
     UserProfile:
       type: object
-      required: [id, email]
+      required: [id, email, full_name]
       properties:
         id: { type: string }
         email: { type: string, format: email }
         full_name: { type: string, nullable: true, maxLength: 120 }
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail: { type: string }
     DeviceRegistration:
       type: object
       required: [token, platform]
