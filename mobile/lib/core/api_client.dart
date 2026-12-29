@@ -119,7 +119,8 @@ class _AuthInterceptor extends Interceptor {
   bool _isAuthEndpoint(String path) =>
       path.endsWith('/auth/register') ||
       path.endsWith('/auth/login') ||
-      path.endsWith('/auth/refresh');
+      path.endsWith('/auth/refresh') ||
+      path.endsWith('/auth/logout');
 
   Future<String?> _refreshAccessToken() async {
     final pendingRefresh = _refreshInProgress;

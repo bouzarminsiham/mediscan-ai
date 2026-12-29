@@ -15,6 +15,8 @@ class AuthController extends AutoDisposeAsyncNotifier<void> {
   Future<bool> login(String email, String password) =>
       _run((repo) => repo.login(email, password));
 
+  Future<bool> logout() => _run((repo) => repo.logout());
+
   /// Inscription puis connexion directe.
   Future<bool> register(String email, String password) => _run((repo) async {
     await repo.register(email, password);

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -48,18 +48,29 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     user = service.authenticate(db, data.email, data.password)
     if user is None:
         raise HTTPException(401, "Invalid credentials")
+    refresh_token = create_token(user.id, "refresh")
+    service.store_refresh_token(db, user.id, refresh_token)
     return TokenResponse(
         access_token=create_token(user.id, "access"),
-        refresh_token=create_token(user.id, "refresh"),
+        refresh_token=refresh_token,
     )
 
 
 @router.post("/auth/refresh", response_model=AccessTokenResponse)
 def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
     user_id = read_token(data.refresh_token, "refresh")
-    if db.get(User, user_id) is None:
+    if db.get(User, user_id) is None or not service.is_refresh_token_active(
+        db, user_id, data.refresh_token
+    ):
         raise HTTPException(401, "Invalid or expired token")
     return AccessTokenResponse(access_token=create_token(user_id, "access"))
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(data: RefreshRequest, db: Session = Depends(get_db)) -> Response:
+    user_id = read_token(data.refresh_token, "refresh")
+    service.revoke_refresh_token(db, user_id, data.refresh_token)
+    return Response(status_code=204)
 
 
 @router.get("/users/me", response_model=UserResponse)

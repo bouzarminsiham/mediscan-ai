@@ -47,6 +47,22 @@ paths:
       responses:
         "200": { description: New access token }
         "401": { description: Invalid or expired token }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "204": { description: Refresh token revoked or already inactive }
+        "401": { description: Invalid or expired token }
   /users/me:
     get:
       tags: [users]

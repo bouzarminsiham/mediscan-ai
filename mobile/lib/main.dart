@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/api_client.dart';
 import 'core/theme.dart';
+import 'features/auth/application/auth_controller.dart';
 import 'features/auth/application/profile_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/profile_screen.dart';
@@ -85,25 +86,53 @@ class SessionGate extends ConsumerWidget {
   }
 }
 
-class AuthenticatedHome extends StatelessWidget {
+class AuthenticatedHome extends ConsumerWidget {
   const AuthenticatedHome({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('MediScan AI'),
-      actions: [
-        IconButton(
-          tooltip: 'Mon profil',
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authControllerProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('MediScan AI'),
+        actions: [
+          IconButton(
+            tooltip: 'Mon profil',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+            ),
+            icon: const Icon(Icons.person_outline),
           ),
-          icon: const Icon(Icons.person_outline),
-        ),
-      ],
-    ),
-    body: const HomeScreen(),
-  );
+          IconButton(
+            tooltip: 'Déconnexion',
+            onPressed: authState.isLoading ? null : () => _logout(context, ref),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: const HomeScreen(),
+    );
+  }
+
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final success = await ref.read(authControllerProvider.notifier).logout();
+    if (!context.mounted) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final error = success
+        ? null
+        : ref.read(authControllerProvider).error?.toString();
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => LoginScreen(onLoggedIn: _openHome),
+      ),
+      (route) => false,
+    );
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
 }
 
 void _openHome(BuildContext context) => Navigator.pushAndRemoveUntil<void>(

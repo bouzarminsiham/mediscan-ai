@@ -31,6 +31,24 @@ class AuthRepository {
     );
   }
 
+  Future<void> logout() async {
+    final refreshToken = await storage.readRefresh();
+    try {
+      if (refreshToken != null) {
+        await _dio.post(
+          '/api/v1/auth/logout',
+          data: {'refresh_token': refreshToken},
+        );
+      }
+    } on DioException {
+      await storage.clear();
+      throw const AuthException(
+        'Jetons locaux supprimés, mais la révocation distante n’a pas pu être confirmée.',
+      );
+    }
+    await storage.clear();
+  }
+
   Future<Map<String, dynamic>> _post(
     String route,
     String email,

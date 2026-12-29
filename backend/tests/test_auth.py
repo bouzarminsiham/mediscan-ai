@@ -1,14 +1,14 @@
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
 from app.core.db import Base, get_db
 from app.core.encryption import decrypt_profile_name
-from app.modules.auth.models import User
+from app.modules.auth.models import RefreshToken, User
 from app.main import app
 
 USER = {"email": "test@example.com", "password": "secret123"}
@@ -74,6 +74,61 @@ def test_me_and_refresh(client):
         "/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
     )
     assert refreshed.status_code == 200
+
+
+def test_logout_revokes_refresh_token_but_not_access_token(client):
+    tokens = login(client)
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    logout_response = client.post(
+        "/api/v1/auth/logout",
+        json={"refresh_token": tokens["refresh_token"]},
+    )
+
+    assert logout_response.status_code == 204
+    assert logout_response.content == b""
+    assert (
+        client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        ).status_code
+        == 401
+    )
+    assert client.get("/api/v1/users/me", headers=headers).status_code == 200
+
+
+def test_logout_is_idempotent_and_database_stores_only_token_hash(client, test_engine):
+    tokens = login(client)
+    payload = {"refresh_token": tokens["refresh_token"]}
+
+    assert client.post("/api/v1/auth/logout", json=payload).status_code == 204
+    assert client.post("/api/v1/auth/logout", json=payload).status_code == 204
+
+    with Session(test_engine) as db:
+        token_rows = db.scalars(select(RefreshToken)).all()
+    assert len(token_rows) == 1
+    assert token_rows[0].token_hash != tokens["refresh_token"]
+    assert token_rows[0].revoked_at is not None
+
+
+def test_logout_accepts_signed_refresh_token_without_active_record(client, test_engine):
+    tokens = login(client)
+    with Session(test_engine) as db:
+        db.execute(delete(RefreshToken))
+        db.commit()
+
+    logout_response = client.post(
+        "/api/v1/auth/logout",
+        json={"refresh_token": tokens["refresh_token"]},
+    )
+    assert logout_response.status_code == 204
+    assert (
+        client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        ).status_code
+        == 401
+    )
 
 
 def test_profile_name_is_encrypted_and_returned(client, test_engine):

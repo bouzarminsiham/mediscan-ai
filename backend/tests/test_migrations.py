@@ -30,7 +30,11 @@ def test_initial_migration_creates_users_table_on_empty_database(tmp_path, monke
     try:
         columns = {column["name"] for column in inspect(engine).get_columns("users")}
         assert {"id", "email", "password_hash", "full_name_encrypted", "created_at"} <= columns
-        assert set(inspect(engine).get_table_names()) == {"alembic_version", "users"}
+        assert set(inspect(engine).get_table_names()) == {
+            "alembic_version",
+            "users",
+            "refresh_tokens",
+        }
     finally:
         engine.dispose()
 
@@ -66,6 +70,7 @@ def test_initial_migration_preserves_existing_users_table(tmp_path, monkeypatch)
     try:
         columns = {column["name"] for column in inspect(engine).get_columns("users")}
         assert "full_name_encrypted" in columns
+        assert "refresh_tokens" in inspect(engine).get_table_names()
         with engine.connect() as connection:
             row = connection.execute(
                 text("SELECT email, password_hash, full_name_encrypted FROM users")

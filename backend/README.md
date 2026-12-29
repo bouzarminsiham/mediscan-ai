@@ -45,3 +45,8 @@ en ligne (`alembic upgrade head`), pas la génération SQL hors ligne.
 
 Le nom complet est chiffré avec Fernet avant stockage. `PUT /api/v1/users/me`
 remplace le profil : un champ `full_name` omis, `null` ou vide efface le nom.
+
+Les connexions enregistrent l'empreinte SHA-256 du refresh token. Après une
+migration, les anciens tokens non enregistrés doivent être remplacés en se
+reconnectant. `POST /api/v1/auth/logout` marque le token comme révoqué;
+`POST /api/v1/auth/refresh` refuse tout token absent, expiré ou révoqué.

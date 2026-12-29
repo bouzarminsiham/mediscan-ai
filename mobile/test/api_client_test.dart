@@ -87,6 +87,33 @@ void main() {
       expect(expiredCalls, 1);
     },
   );
+
+  test('does not refresh while calling the logout endpoint', () async {
+    final storage = _MemoryTokenStorage();
+    final adapter = _AuthAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+      ..httpClientAdapter = adapter;
+    final refreshDio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+      ..httpClientAdapter = adapter;
+    final client = ApiClient(
+      storage: storage,
+      onSessionExpired: () {},
+      dio: dio,
+      refreshDio: refreshDio,
+    );
+
+    await expectLater(
+      client.dio.post<dynamic>(
+        '/api/v1/auth/logout',
+        data: {'refresh_token': 'valid-refresh'},
+      ),
+      throwsA(isA<DioException>()),
+    );
+
+    expect(adapter.refreshCalls, 0);
+    expect(storage.accessToken, 'old-access');
+    expect(storage.refreshToken, 'valid-refresh');
+  });
 }
 
 class _MemoryTokenStorage extends TokenStorage {

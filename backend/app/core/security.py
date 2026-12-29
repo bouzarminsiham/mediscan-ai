@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher
@@ -30,7 +31,12 @@ def create_token(user_id: str, kind: str) -> str:
         if kind == "access"
         else timedelta(days=settings.jwt_refresh_days)
     )
-    payload = {"sub": user_id, "type": kind, "exp": datetime.now(timezone.utc) + lifetime}
+    payload = {
+        "sub": user_id,
+        "type": kind,
+        "exp": datetime.now(timezone.utc) + lifetime,
+        "jti": str(uuid4()),
+    }
     return jwt.encode(payload, settings.jwt_secret, algorithm="HS256")
 
 
